@@ -22,7 +22,9 @@ GROUPS = {
                 ruler=(444, 3584, 2918, 3840), base=3575),
     '400': dict(src='400_斜视', order=['F100', 'F200', 'F300', 'F400'], tops=[615, 1118, 1720, 2491],
                 plate=[(164, 835), (2690, 835), (3072, 3470), (3072, 3535), (30, 3535)],
-                ruler=(483, 3277, 2826, 3462), base=3277),
+                ruler=(483, 3277, 2826, 3462), base=3277,
+                # F300“选择主体”顶边混进后一道底部，拟合到 1680；放大剖面读出实际顶边约 1720
+                fixed={'F300': (0.0, 1720.0)}),
 }
 BOXFILES = ['斜视框.jsx', '斜视视频框.jsx']
 
@@ -158,7 +160,8 @@ def main():
                                      ' '.join(f'{m:.0f}' for m in med) + f'\n基板中值：{pmed:.0f}\n',
                                      encoding='utf-8')
         trk = ', '.join(f'[{m:.0f}, {target}]' for m in med)
-        (out / '参数.jsx').write_text(f'''// 06_斜视组装PSD.jsx 读取的参数（与 300 组 PS分层/参数.jsx 同一套，各道补光按本图各道中值设）
+        if not (out / '参数.jsx').exists():      # 已有（可能手调过）就不覆盖
+          (out / '参数.jsx').write_text(f'''// 06_斜视组装PSD.jsx 读取的参数（与 300 组 PS分层/参数.jsx 同一套，各道补光按本图各道中值设）
 var P = {{
     bg: 245,
     shadowAmount: 30, shadowTone: 45, shadowRadius: 90, highlightAmount: 8,
